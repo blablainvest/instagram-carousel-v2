@@ -77,6 +77,7 @@ These rules are **absolute and override everything else** in this file and all r
 - ✅ Analyze person position in the photo BEFORE placing text
 - ✅ Text must not overlay the person's face or more than 20% of their body
 - ✅ Cover subtitle: readable but smaller than the headline (34px, not 48px)
+- ✅ Cover shell uses wider side padding: `left: 80px; right: 80px` (Instagram profile grid crops edges)
 
 ### PHOTO EMBEDDING
 - ✅ ALWAYS embed cover photo as base64 `data:image/jpeg;base64,...` directly in CSS `background-image`

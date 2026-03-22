@@ -73,6 +73,7 @@ h1, h2, h3, p { margin: 0; }
   position: absolute; top: 36px; left: 44px; right: 44px; bottom: 72px;
   min-height: 0; display: flex; flex-direction: column; overflow: hidden;
 }
+.shell.cover { left: 80px; right: 80px; } /* wider padding — Instagram profile grid crops edges */
 .shell.grouped { justify-content: center; gap: 36px; }
 .shell.centered { align-items: center; justify-content: center; text-align: center; }
 /* ❌ .shell.spread is BANNED — never create it */
@@ -254,6 +255,7 @@ Every content slide MUST use this wrapper with `.shell.grouped`. This is the ONL
   position: absolute; top: 36px; left: 44px; right: 44px; bottom: 72px;
   min-height: 0; display: flex; flex-direction: column; overflow: hidden;
 }
+.shell.cover { left: 80px; right: 80px; } /* wider padding — Instagram profile grid crops edges */
 .shell.grouped { justify-content: center; gap: 36px; }
 .shell.centered { align-items: center; justify-content: center; text-align: center; }
 
@@ -264,6 +266,7 @@ Every content slide MUST use this wrapper with `.shell.grouped`. This is the ONL
 
 Key points:
 - `bottom: 72px` — creates a no-content zone above the progress bar (NOT 52px — that is deprecated)
+- `.shell.cover` uses `left: 80px; right: 80px` — wider side padding so cover text stays readable on Instagram profile grid
 - `.shell.grouped` uses `justify-content: center; gap: 36px` — content is grouped in the center with consistent gaps, NO dead zones
 - `overflow: hidden` — clips anything that tries to overflow
 - Progress bar and swipe arrow use `position: absolute` and live OUTSIDE the shell
@@ -437,17 +440,19 @@ function swipeArrow(isLightSlide) {
 </div>
 ```
 
-### Bottom-aligned dense shell
+### Bottom-aligned dense shell (for covers)
 
 ```html
 <div class="slide" style="background:{SLIDE_BG};">
-  <div style="position:absolute;top:36px;left:44px;right:44px;bottom:72px;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
-    <!-- dense content -->
+  <div style="position:absolute;top:36px;left:80px;right:80px;bottom:72px;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
+    <!-- cover headline + subtitle only -->
   </div>
   {progressBar}
   {swipeArrow}
 </div>
 ```
+
+⚠️ Cover slides use `left:80px; right:80px` (not 44px) — wider side padding so text stays readable on Instagram profile grid.
 
 If content still feels tight, shorten copy or remove one secondary component. Never reduce the bottom safe area.
 
