@@ -301,7 +301,7 @@ Use these rules as hard constraints, not as taste preferences.
 - Subtitle should stay within `2` compact lines whenever possible
 - Support copy is not allowed on photo covers
 - Chips are not allowed on photo covers
-- The photo cover carries only: headline + subtitle + optional identity marker
+- The photo cover carries only: headline + subtitle — no other elements
 
 ### Vertical rhythm audit
 
@@ -346,8 +346,7 @@ When the user is visible in the selected photo:
 
 - preserve the user as a readable part of the frame
 - do not solve cover text collisions by cropping the user out
-- if multiple faces appear, use a minimal editorial marker such as `это я`, a light outline, or a thin leader line
-- the marker must stay secondary to the photo and headline
+- if multiple faces appear, ensure the user is clearly the focal subject through composition and crop — do not add identity markers or labels
 
 Subject protection:
 

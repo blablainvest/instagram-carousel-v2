@@ -73,10 +73,16 @@ These rules are **absolute and override everything else** in this file and all r
 
 ### COVER
 - ✅ ONLY headline + subtitle on the cover — nothing else
-- ❌ No eyebrow pills, no chips, no tags, no support copy on photo covers
+- ❌ No eyebrow pills, no chips, no tags, no support copy, no identity markers on photo covers
 - ✅ Analyze person position in the photo BEFORE placing text
 - ✅ Text must not overlay the person's face or more than 20% of their body
 - ✅ Cover subtitle: readable but smaller than the headline (34px, not 48px)
+
+### PHOTO EMBEDDING
+- ✅ ALWAYS embed cover photo as base64 `data:image/jpeg;base64,...` directly in CSS `background-image`
+- ❌ NEVER use relative file paths (`./assets/...`) for photos — they break in preview environments
+- ✅ Before generating HTML, compress the photo to ~150-200KB, then convert to base64
+- ✅ The base64 string goes into the cover style: `background-image: linear-gradient(...), url(data:image/jpeg;base64,...);`
 
 ### CTA SLIDE
 - ✅ Structure: (1) promise headline → (2) «Пиши в комментарии или в директ кодовое слово» → (3) code word large
@@ -195,8 +201,7 @@ Invalid outcomes:
 When the user is visible in the selected photo:
 - preserve the user as a readable part of the frame
 - do not solve cover text collisions by cropping the user out
-- if multiple faces appear, use a minimal editorial marker such as `это я`, a light outline, or a thin leader line
-- the marker must stay secondary to the photo and headline
+- if multiple faces appear, ensure the user is clearly the focal subject through composition and crop — do not add identity markers or labels
 
 Subject protection:
 - before placing text, map the person's face and body position in the frame
