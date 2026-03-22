@@ -1,0 +1,62 @@
+{
+  "name": "instagram-carousel-v2",
+  "display_name": "Instagram Carousel V2",
+  "version": "2.2.0",
+  "entry": "SKILL.md",
+  "description": "Generate Instagram carousel HTML with safe photo-led covers and selected photo slides from real personal images. Model-agnostic: works with Claude, GPT, Gemini, LLaMA, Mistral, and any LLM that can read markdown and generate HTML.",
+  "language": "ru",
+  "compatibility": [
+    "claude",
+    "gpt-4",
+    "gpt-4o",
+    "gpt-4.1",
+    "o3",
+    "gemini",
+    "llama",
+    "mistral",
+    "codex",
+    "openclaw",
+    "generic-llm"
+  ],
+  "files": {
+    "skill": "SKILL.md",
+    "references": [
+      "references/components.md",
+      "references/photo-selection-rubric.md",
+      "references/photo-cover-composition.md",
+      "references/photo-slide-patterns.md"
+    ],
+    "agents": {
+      "openai": "agents/openai.yaml"
+    }
+  },
+  "output": {
+    "format": "html",
+    "slide_size": "1080x1350",
+    "aspect_ratio": "4:5",
+    "bundle": [
+      "carousel.html",
+      "manifest.json",
+      "review-sheet.html",
+      "assets/originals/*",
+      "assets/selected/*",
+      "assets/derived/*"
+    ]
+  },
+  "core_rules": [
+    "Use V2 only when real personal photos are part of the carousel",
+    "Do not redraw or heavily stylize personal photos",
+    "Always create a shortlist and stop for approval before final assembly",
+    "Output HTML plus originals, selected assets, derived assets, and a manifest",
+    "Cover: only headline + subtitle, no extra text elements",
+    "Subject protection: never overlay text on face, max 20% body coverage",
+    "Layout: ALWAYS .shell.grouped (center+gap:36px), NEVER space-between or .shell.spread",
+    "Fonts: NOTHING below 20px — stat-kicker 22px, stat-value 96px, stat-copy 28px, note-copy 28px, chips 22px, eyebrow 22px, progress label 20px",
+    "Shell safe areas: top:36px left:44px right:44px bottom:72px",
+    "Sources: in manifest.json only, NEVER on slides — small text is unreadable on Instagram",
+    "CTA: promise + instruction + code word in CYRILLIC (Russian), never Latin",
+    "Temporal consistency: check current year, past tense for past years, future for future, fact-check all numbers",
+    "Cover subtitle: 34px (smaller than headline), not 48px — readable but secondary",
+    "Contrast: light text on dark cards, dark text on light cards, explicit kicker colors"
+  ]
+}

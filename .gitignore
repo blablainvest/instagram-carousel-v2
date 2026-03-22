@@ -1,0 +1,13 @@
+# Photo assets — too large for git, add your own photos locally
+examples/*/assets/originals/*.jpg
+examples/*/assets/originals/*.jpeg
+examples/*/assets/originals/*.png
+examples/*/assets/selected/*.jpg
+examples/*/assets/selected/*.jpeg
+examples/*/assets/selected/*.png
+examples/*/assets/derived/*.jpg
+examples/*/assets/derived/*.jpeg
+examples/*/assets/derived/*.png
+
+# OS files
+.DS_Store

@@ -1,0 +1,23 @@
+interface:
+  display_name: "Instagram Carousel V2"
+  short_description: "Create photo-led Instagram carousels from real personal images"
+  default_prompt: >
+    Use instagram-carousel-v2 to create an Instagram carousel with a readable photo cover,
+    careful crop/blur treatment, and export-ready HTML plus assets.
+  instructions: >
+    Read SKILL.md as the primary instruction set. Pay special attention to the CRITICAL CHECKLIST
+    at the top — it overrides everything else.
+    ALWAYS start by asking the 2 mandatory questions: tone and color palette.
+    Read all files in references/ for component templates, photo evaluation criteria,
+    cover composition rules, and inner photo slide patterns.
+    Font: Playfair Display (Google Fonts) for serif, Avenir Next for sans.
+    Layout: ONLY .shell.grouped (center+gap), NEVER space-between.
+    Minimum font size: 20px on any element.
+    Follow the mandatory kickoff, shortlist approval, and assembly workflow.
+    Output a complete bundle: carousel.html + manifest.json + assets.
+  context_files:
+    - SKILL.md
+    - references/components.md
+    - references/photo-selection-rubric.md
+    - references/photo-cover-composition.md
+    - references/photo-slide-patterns.md

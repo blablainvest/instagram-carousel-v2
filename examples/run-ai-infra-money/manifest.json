@@ -1,0 +1,64 @@
+{
+  "run_id": "run-ai-infra-money",
+  "topic": "Где настоящие деньги в эпоху ИИ",
+  "palette": "warm earth tones — cream, deep brown, copper accent",
+  "tone": "уверенный, аналитический, без жаргона",
+  "photo_mode": "cover only",
+  "selected_photos": [
+    {
+      "id": "personal-photo-01",
+      "original": "assets/originals/personal-photo-01.jpg",
+      "role": "cover_candidate",
+      "sharpness": 5,
+      "vertical_suitability": 4,
+      "negative_space": 4,
+      "face_placement": "upper-center",
+      "background_noise": "low — park, soft natural light",
+      "emotional_strength": 5,
+      "subject_zone_compatibility": 4,
+      "notes": "Man in park with light background, face upper-center, body center. Good negative space at bottom for text."
+    }
+  ],
+  "approved_cover_photo": "personal-photo-01",
+  "approved_inner_photos": [],
+  "derived_assets": [
+    {
+      "id": "cover-main",
+      "source": "personal-photo-01",
+      "path": "assets/derived/cover-main.jpg",
+      "treatment": "crop to 4:5, dark gradient at bottom for text readability"
+    }
+  ],
+  "subject_zone": {
+    "face_position": "upper-center",
+    "body_position": "center-to-lower",
+    "safe_text_zones": ["bottom edge — dark gradient over park background"],
+    "text_placement": "flex-end (bottom), headline + subtitle below person's body",
+    "overlap_check": "text does not overlap face or body — placed below center line"
+  },
+  "layout_roles_by_slide": [
+    { "slide": 1, "type": "photo_cover", "bg": "dark (photo)", "content": "Headline + subtitle at bottom, person visible, dark bottom gradient" },
+    { "slide": 2, "type": "sourced_stats", "bg": "light gradient", "content": "Context: $300B+ AI infra spending 2025, 2x energy growth by 2030" },
+    { "slide": 3, "type": "sourced_stats", "bg": "dark", "content": "Investment scale: $480B grid modernization, $20B cooling market" },
+    { "slide": 4, "type": "sourced_stats", "bg": "light gradient", "content": "Transformers: 3-5 year wait, +70% order growth, key companies" },
+    { "slide": 5, "type": "sourced_stats", "bg": "dark", "content": "Copper: 4-6K tons per GW datacenter, 6M ton deficit by 2030" },
+    { "slide": 6, "type": "sourced_stats", "bg": "light gradient", "content": "Cooling: 25%+ annual growth, 80% liquid cooling by 2027" },
+    { "slide": 7, "type": "sourced_stats", "bg": "dark", "content": "Energy & banks: 35 GW US datacenters by 2030, $100B+ in loans" },
+    { "slide": 8, "type": "summary", "bg": "light gradient", "content": "5-15 year outlook, chip row, long cycle thesis" },
+    { "slide": 9, "type": "cta", "bg": "light gradient", "content": "CTA with code word LEMON" }
+  ],
+  "sources": [
+    { "claim": "$300B+ AI infra spend 2025", "source": "Goldman Sachs, McKinsey estimates 2025" },
+    { "claim": "2x datacenter energy by 2030", "source": "IEA World Energy Outlook 2024" },
+    { "claim": "$480B grid modernization US", "source": "DOE Grid Deployment Office, ASCE estimates" },
+    { "claim": "$20B cooling market by 2028", "source": "Dell'Oro Group, MarketsandMarkets 2024" },
+    { "claim": "3-5 year transformer wait", "source": "DOE Transformer Supply Chain Report 2024" },
+    { "claim": "+70% transformer orders 2020-2025", "source": "Hitachi Energy, industry reports" },
+    { "claim": "4-6K tons copper per GW datacenter", "source": "S&P Global, CRU Group estimates" },
+    { "claim": "6M ton copper deficit by 2030", "source": "S&P Global 2022 Copper Study" },
+    { "claim": "25%+ liquid cooling growth", "source": "Dell'Oro Group 2024" },
+    { "claim": "80% AI racks liquid cooled by 2027", "source": "Gartner 2024 forecast" },
+    { "claim": "35 GW US datacenter capacity by 2030", "source": "McKinsey, Grid Strategies 2024" },
+    { "claim": "$100B+ loans for power generation", "source": "Goldman Sachs, JP Morgan infrastructure reports" }
+  ]
+}

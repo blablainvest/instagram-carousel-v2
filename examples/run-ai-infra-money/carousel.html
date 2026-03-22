@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Где настоящие деньги в эпоху ИИ</title>
+  <style>
+    :root {
+      --bg-cream: #f0ebe3;
+      --bg-warm: #e4dac8;
+      --bg-deep: #141210;
+      --bg-ink: #1e1a16;
+      --accent: #c17a3a;
+      --accent-soft: #f0d8b8;
+      --text-dark: #1c1714;
+      --text-light: #f5efe7;
+      --muted-dark: rgba(28, 23, 20, 0.68);
+      --muted-light: rgba(245, 239, 231, 0.72);
+      --card-light: rgba(255, 255, 255, 0.76);
+      --card-dark: rgba(255, 255, 255, 0.08);
+      --stroke-light: rgba(28, 23, 20, 0.1);
+      --stroke-dark: rgba(255, 255, 255, 0.1);
+      --shadow: 0 24px 80px rgba(18, 12, 10, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, rgba(193, 122, 58, 0.22), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(80, 56, 40, 0.26), transparent 26%), #d4c4b0;
+      color: var(--text-dark);
+    }
+
+    .app { width: min(100%, 1500px); display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 24px; align-items: center; }
+    .stage { display: flex; justify-content: center; min-width: 0; }
+
+    .frame {
+      position: relative; width: min(100%, 920px); aspect-ratio: 1080/1350;
+      border-radius: 34px; overflow: hidden;
+      background: rgba(255,255,255,0.28); box-shadow: var(--shadow); backdrop-filter: blur(18px);
+    }
+
+    .slides { position: relative; width: 100%; height: 100%; }
+
+    .slide {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      transform: translateX(34px); transition: opacity 260ms ease, transform 260ms ease; overflow: hidden;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+    .shell {
+      position: absolute; top: 36px; left: 44px; right: 44px; bottom: 72px;
+      min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .shell.centered { align-items: center; justify-content: center; text-align: center; }
+    .shell.grouped { justify-content: center; gap: 36px; }
+
+    .top-band, .mid-band, .low-band { display: flex; flex-direction: column; gap: 22px; }
+    .top-band { flex-shrink: 0; }
+    .mid-band { flex-shrink: 0; }
+    .low-band { min-height: 0; }
+
+    .serif { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+    h1, h2, h3, p { margin: 0; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; width: fit-content;
+      padding: 14px 26px; border-radius: 999px;
+      font-size: 22px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;
+    }
+    .eyebrow.light { background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.12); }
+    .eyebrow.dark { background: rgba(28,23,20,0.08); color: rgba(28,23,20,0.72); border: 1px solid rgba(28,23,20,0.08); }
+
+    .hero-title {
+      font-size: clamp(72px, 8vw, 92px);
+      line-height: 0.94; letter-spacing: -0.055em; max-width: 680px; text-wrap: balance;
+    }
+
+    .title {
+      font-size: clamp(48px, 5.6vw, 66px);
+      line-height: 0.96; letter-spacing: -0.045em; max-width: 16ch; text-wrap: balance;
+    }
+
+    .intro { font-size: 34px; line-height: 1.26; max-width: 880px; }
+
+    .hero-subtitle {
+      font-size: 48px; line-height: 1.12; max-width: 18ch; text-wrap: balance; font-weight: 600;
+    }
+
+    .light-text { color: var(--text-light); }
+    .light-muted { color: var(--muted-light); }
+    .dark-text { color: var(--text-dark); }
+    .dark-muted { color: var(--muted-dark); }
+
+    /* Cover: gradient at BOTTOM for this photo (person is upper-center, park background) */
+    .cover-photo {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(180deg, rgba(20,18,16,0.0) 0%, rgba(20,18,16,0.06) 40%, rgba(20,18,16,0.52) 68%, rgba(20,18,16,0.88) 100%),
+        url("./assets/derived/cover-main.jpg");
+      background-size: cover; background-position: 50% 30%; transform: scale(1.02);
+    }
+
+    .identity-marker {
+      position: absolute; right: 80px; top: 360px;
+      display: inline-flex; align-items: center; gap: 12px; z-index: 3; pointer-events: none;
+    }
+    .identity-chip {
+      padding: 10px 16px; border-radius: 999px;
+      background: rgba(20,18,16,0.58); border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.88); font-size: 18px; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(10px);
+    }
+    .identity-line {
+      width: 60px; height: 1px; background: rgba(255,255,255,0.4);
+      transform: rotate(12deg); transform-origin: left center;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .chip {
+      padding: 14px 22px; border-radius: 999px; font-size: 22px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .chip.light { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.12); }
+    .chip.dark { background: rgba(28,23,20,0.08); color: rgba(28,23,20,0.82); border: 1px solid rgba(28,23,20,0.08); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .stats-grid.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+
+    .stat-card, .note-card, .wide-card {
+      border-radius: 28px; padding: 30px 28px 28px; backdrop-filter: blur(10px);
+    }
+    .stat-card.light, .note-card.light, .wide-card.light {
+      background: var(--card-light); border: 1px solid var(--stroke-light);
+    }
+    .stat-card.dark, .note-card.dark, .wide-card.dark {
+      background: var(--card-dark); border: 1px solid var(--stroke-dark);
+    }
+
+    /* CONTRAST FIX: kickers and copy must match card background */
+    .stat-card.light .stat-kicker, .note-card.light .stat-kicker { color: var(--muted-dark); }
+    .stat-card.dark .stat-kicker, .note-card.dark .stat-kicker { color: var(--muted-light); }
+
+    .stat-kicker { font-size: 22px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    .stat-value { margin-top: 12px; font-size: 96px; line-height: 0.90; letter-spacing: -0.05em; }
+    .stat-copy { margin-top: 12px; font-size: 28px; line-height: 1.24; }
+
+    .note-card { display: flex; flex-direction: column; gap: 12px; }
+    .note-title { font-size: 42px; line-height: 1.02; letter-spacing: -0.03em; }
+    .note-copy { font-size: 28px; line-height: 1.30; }
+
+    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; min-height: 0; }
+    .mini-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .wide-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wide-copy { font-size: 30px; line-height: 1.26; max-width: 760px; }
+
+    .quote-pill {
+      padding: 18px 24px; border-radius: 20px;
+      background: rgba(193,122,58,0.12); border: 1px solid rgba(193,122,58,0.18);
+      color: var(--accent); font-size: 24px; font-weight: 700; line-height: 1.3; max-width: 300px;
+    }
+
+    .cta-card {
+      width: min(880px, 100%); padding: 44px 44px; border-radius: 36px;
+      background: linear-gradient(135deg, rgba(193,122,58,0.18), rgba(255,255,255,0.76)), rgba(255,255,255,0.76);
+      border: 1px solid rgba(28,23,20,0.1); box-shadow: 0 18px 48px rgba(30,22,18,0.12);
+      display: flex; flex-direction: column; gap: 24px; align-items: center;
+    }
+    .cta-word {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 22px 36px; border-radius: 999px;
+      background: var(--bg-deep); color: var(--text-light);
+      font-size: 32px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    .progress {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 18px 44px 22px; z-index: 10; display: flex; align-items: center; gap: 14px;
+    }
+    .progress-track { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; }
+    .progress-label { font-size: 20px; font-weight: 600; }
+
+    .arrow {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 56px;
+      z-index: 9; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .arrow svg { width: 32px; height: 32px; }
+
+    .panel {
+      display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 24px;
+      background: rgba(255,255,255,0.46); border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 20px 60px rgba(30,22,18,0.12); backdrop-filter: blur(14px);
+    }
+    .panel-label { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: rgba(28,23,20,0.58); }
+    .panel strong { font-size: 28px; line-height: 1.08; letter-spacing: -0.03em; }
+    .panel p { font-size: 15px; line-height: 1.45; color: rgba(28,23,20,0.72); }
+
+    .buttons { display: flex; gap: 10px; }
+    button {
+      appearance: none; border: 0; border-radius: 999px; padding: 12px 16px;
+      font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform 160ms ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .primary { background: var(--bg-deep); color: var(--text-light); }
+    .secondary { background: rgba(28,23,20,0.08); color: var(--text-dark); }
+
+    .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .thumb {
+      padding: 10px 12px; border-radius: 16px;
+      background: rgba(255,255,255,0.64); color: rgba(28,23,20,0.84);
+      border: 1px solid transparent; text-align: left; font-size: 13px; line-height: 1.28;
+    }
+    .thumb.active { border-color: rgba(193,122,58,0.34); background: rgba(255,246,239,0.9); }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .panel { order: -1; }
+      .thumbs { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      .frame { width: 100%; border-radius: 22px; }
+      .shell { left: 24px; right: 24px; top: 22px; }
+      .hero-title { font-size: 64px; }
+      .title { font-size: 40px; }
+      .hero-subtitle, .intro, .wide-copy { font-size: 20px; }
+      .identity-marker { right: 50px; top: 280px; }
+      .stats-grid, .stats-grid.three, .split { grid-template-columns: 1fr; }
+      .wide-card { flex-direction: column; align-items: flex-start; }
+      .thumbs { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+
+    /* ==================== EXPORT MODE ==================== */
+    body.export-mode {
+      display: block; padding: 24px; background: #e8e0d4;
+    }
+    body.export-mode .app {
+      display: block; width: 1080px; margin: 0 auto;
+    }
+    body.export-mode .stage { display: block; }
+    body.export-mode .panel { display: none; }
+    body.export-mode .frame {
+      width: 1080px; height: auto; aspect-ratio: auto;
+      border-radius: 0; box-shadow: none; backdrop-filter: none; background: none;
+      overflow: visible; position: static;
+    }
+    body.export-mode .slides {
+      display: flex; flex-direction: column; gap: 32px;
+      position: static; width: 1080px; height: auto;
+    }
+    body.export-mode .slide {
+      position: relative; width: 1080px; height: 1350px;
+      opacity: 1; pointer-events: auto; transform: none; transition: none;
+      flex-shrink: 0; border-radius: 0;
+    }
+    body.export-mode .arrow { display: none; }
+    body.export-mode .slide-number {
+      position: absolute; top: -28px; left: 0;
+      font-size: 13px; font-weight: 700; color: rgba(28,23,20,0.4);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    .export-toolbar {
+      position: sticky; top: 0; z-index: 100;
+      width: 1080px; margin: 0 auto 24px;
+      padding: 16px 24px; border-radius: 16px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .export-toolbar h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .export-toolbar p { margin: 0; font-size: 13px; color: rgba(0,0,0,0.5); }
+    .export-toolbar .info { display: flex; flex-direction: column; gap: 2px; }
+    .export-toolbar .actions { display: flex; gap: 10px; }
+    .export-btn {
+      appearance: none; border: 0; border-radius: 999px; padding: 12px 22px;
+      font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      background: var(--bg-deep, #141210); color: var(--text-light, #f5efe7);
+      transition: transform 160ms ease;
+    }
+    .export-btn:hover { transform: translateY(-1px); }
+    .export-btn:disabled { opacity: 0.5; cursor: wait; }
+    .export-btn.secondary { background: rgba(0,0,0,0.07); color: #1c1714; }
+    .export-progress {
+      height: 3px; background: rgba(0,0,0,0.06); border-radius: 2px; overflow: hidden;
+      margin-top: 8px; display: none;
+    }
+    .export-progress .bar { height: 100%; background: var(--accent, #c17a3a); width: 0; transition: width 200ms; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage">
+      <div class="frame">
+        <div class="slides">
+
+          <!-- SLIDE 1: COVER — text at bottom, person visible -->
+          <section class="slide active" data-slide="0" style="background: var(--bg-deep);">
+            <div class="cover-photo"></div>
+            <div class="identity-marker">
+              <span class="identity-line"></span>
+              <span class="identity-chip">это я</span>
+            </div>
+            <div class="shell" style="justify-content: flex-end; gap: 16px;">
+              <h1 class="hero-title serif light-text">Где настоящие деньги в эпоху ИИ</h1>
+              <p class="hero-subtitle light-text">Не только чипы, а вся физическая инфраструктура вокруг них</p>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(255,255,255,0.12);">
+                <div class="progress-fill" style="width:11.1%;background:#fff;"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(255,255,255,0.4);">1/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(255,255,255,0.08));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 2: Hook — not just NVIDIA (light) -->
+          <section class="slide" data-slide="1" style="background: linear-gradient(180deg, #f2ebe0 0%, #e8dbc8 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow dark">Контекст</div>
+                <h2 class="title serif dark-text">Все говорят про NVIDIA, но деньги растекаются шире.</h2>
+                <p class="intro dark-muted">Трансформаторы, медь, охлаждение, электросети и банки, которые всё это кредитуют.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card light">
+                    <div class="stat-kicker">расходы на ИИ</div>
+                    <div class="stat-value serif dark-text">$300+</div>
+                    <div class="stat-copy dark-muted">млрд вложили в инфраструктуру ИИ в 2025 году</div>
+                  </div>
+                  <div class="stat-card light">
+                    <div class="stat-kicker">дата-центры</div>
+                    <div class="stat-value serif dark-text">2x</div>
+                    <div class="stat-copy dark-muted">рост потребления энергии дата-центрами к 2030 году</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(0,0,0,0.08);">
+                <div class="progress-fill" style="width:22.2%;background:var(--accent);"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(0,0,0,0.3);">2/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(0,0,0,0.06));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(0,0,0,0.25)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 3: Investment scale (dark) -->
+          <section class="slide" data-slide="2" style="background: linear-gradient(180deg, #1e1a16 0%, #141210 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow light">Масштаб вложений</div>
+                <h2 class="title serif light-text">Куда реально текут деньги помимо чипов?</h2>
+                <p class="intro light-muted">Каждый новый дата-центр тянет за собой цепочку физических потребностей, и в каждом звене есть бизнес.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">электросети</div>
+                    <div class="stat-value serif light-text">$480</div>
+                    <div class="stat-copy light-muted">млрд на модернизацию электросетей США до 2030 года</div>
+                  </div>
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">охлаждение</div>
+                    <div class="stat-value serif light-text">$20</div>
+                    <div class="stat-copy light-muted">млрд составит рынок охлаждения дата-центров к 2028 году</div>
+                  </div>
+                </div>
+                <div class="wide-card dark">
+                  <div class="wide-copy light-muted">Большая часть денег идёт не в софт, а в физическую инфраструктуру.</div>
+                  <div class="quote-pill">инфраструктура решает</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(255,255,255,0.12);">
+                <div class="progress-fill" style="width:33.3%;background:#fff;"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(255,255,255,0.4);">3/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(255,255,255,0.08));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 4: Transformers (light) -->
+          <section class="slide" data-slide="3" style="background: linear-gradient(180deg, #f4ede3 0%, #e8dbc6 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow dark">Трансформаторы</div>
+                <h2 class="title serif dark-text">Без трансформаторов ни один дата-центр не получит энергию.</h2>
+                <p class="intro dark-muted">Средний возраст трансформаторов в сетях США превышает 40 лет, спрос вырос кратно.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card light">
+                    <div class="stat-kicker">дефицит</div>
+                    <div class="stat-value serif dark-text">3-5</div>
+                    <div class="stat-copy dark-muted">лет ожидания на крупные силовые трансформаторы</div>
+                  </div>
+                  <div class="stat-card light">
+                    <div class="stat-kicker">рост спроса</div>
+                    <div class="stat-value serif dark-text">+70%</div>
+                    <div class="stat-copy dark-muted">рост заказов с 2020 по 2025 год</div>
+                  </div>
+                </div>
+                <div class="wide-card light">
+                  <div class="wide-copy dark-muted">Eaton, Hitachi Energy, Siemens Energy, GE Vernova, Schneider Electric</div>
+                  <div class="quote-pill">фундамент ИИ</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(0,0,0,0.08);">
+                <div class="progress-fill" style="width:44.4%;background:var(--accent);"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(0,0,0,0.3);">4/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(0,0,0,0.06));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(0,0,0,0.25)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 5: Copper (dark) -->
+          <section class="slide" data-slide="4" style="background: linear-gradient(180deg, #1e1a16 0%, #141210 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow light">Медь</div>
+                <h2 class="title serif light-text">Один дата-центр на гигаватт потребляет тысячи тонн меди.</h2>
+                <p class="intro light-muted">Кабели, шины, трансформаторы и охлаждение внутри каждого серверного комплекса.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">расход на 1 ГВт</div>
+                    <div class="stat-value serif light-text">4-6K</div>
+                    <div class="stat-copy light-muted">тонн меди на один крупный дата-центр</div>
+                  </div>
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">дефицит к 2030</div>
+                    <div class="stat-value serif light-text">6M</div>
+                    <div class="stat-copy light-muted">тонн прогнозируемый дефицит меди по данным S&amp;P Global</div>
+                  </div>
+                </div>
+                <div class="wide-card dark">
+                  <div class="wide-copy light-muted">Freeport-McMoRan, Southern Copper, Teck, BHP, Rio Tinto</div>
+                  <div class="quote-pill">медь как новая нефть</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(255,255,255,0.12);">
+                <div class="progress-fill" style="width:55.5%;background:#fff;"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(255,255,255,0.4);">5/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(255,255,255,0.08));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 6: Cooling (light) -->
+          <section class="slide" data-slide="5" style="background: linear-gradient(180deg, #f2ebe0 0%, #e6d9c4 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow dark">Охлаждение</div>
+                <h2 class="title serif dark-text">Одна серверная стойка с ИИ-чипами потребляет 50-100 кВт.</h2>
+                <p class="intro dark-muted">Воздух уже не справляется, дата-центры переходят на жидкостное охлаждение.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card light">
+                    <div class="stat-kicker">рост рынка</div>
+                    <div class="stat-value serif dark-text">25%+</div>
+                    <div class="stat-copy dark-muted">ежегодный рост жидкостного охлаждения</div>
+                  </div>
+                  <div class="stat-card light">
+                    <div class="stat-kicker">переход</div>
+                    <div class="stat-value serif dark-text">80%</div>
+                    <div class="stat-copy dark-muted">новых ИИ-стоек к 2027 году на жидкости</div>
+                  </div>
+                </div>
+                <div class="wide-card light">
+                  <div class="wide-copy dark-muted">Vertiv, CoolIT, Asetek, nVent, Modine Manufacturing</div>
+                  <div class="quote-pill">жидкость вместо воздуха</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(0,0,0,0.08);">
+                <div class="progress-fill" style="width:66.6%;background:var(--accent);"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(0,0,0,0.3);">6/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(0,0,0,0.06));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(0,0,0,0.25)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 7: Energy & Banks (dark) -->
+          <section class="slide" data-slide="6" style="background: linear-gradient(180deg, #1e1a16 0%, #141210 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow light">Энергия и финансы</div>
+                <h2 class="title serif light-text">Дата-центрам нужна энергия, а для её строительства нужны банки.</h2>
+                <p class="intro light-muted">Банки выделяют отдельные направления для кредитования ИИ-инфраструктуры.</p>
+              </div>
+              <div class="low-band">
+                <div class="stats-grid">
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">энергия</div>
+                    <div class="stat-value serif light-text">35</div>
+                    <div class="stat-copy light-muted">ГВт мощность дата-центров США к 2030 году</div>
+                  </div>
+                  <div class="stat-card dark">
+                    <div class="stat-kicker">кредиты</div>
+                    <div class="stat-value serif light-text">$100+</div>
+                    <div class="stat-copy light-muted">млрд на строительство новых электростанций</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(255,255,255,0.12);">
+                <div class="progress-fill" style="width:77.7%;background:#fff;"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(255,255,255,0.4);">7/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(255,255,255,0.08));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 8: 5-15 year outlook (light) -->
+          <section class="slide" data-slide="7" style="background: linear-gradient(180deg, #f4ede3 0%, #e8dbc6 100%);">
+            <div class="shell grouped">
+              <div class="top-band">
+                <div class="eyebrow dark">Горизонт 5-15 лет</div>
+                <h2 class="title serif dark-text">ИИ-трансформация только начинается. Строить будут ещё 10-15 лет.</h2>
+                <p class="intro dark-muted">Это не разовый всплеск, а длинный цикл строительства физической инфраструктуры.</p>
+              </div>
+              <div class="low-band">
+                <div class="chip-row">
+                  <span class="chip dark">трансформаторы</span>
+                  <span class="chip dark">медь</span>
+                  <span class="chip dark">охлаждение</span>
+                  <span class="chip dark">электросети</span>
+                  <span class="chip dark">банки</span>
+                </div>
+                <div class="wide-card light">
+                  <div class="wide-copy dark-muted">Реальная выручка растёт у тех, кто строит физическую основу ИИ.</div>
+                  <div class="quote-pill">длинный цикл</div>
+                </div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(0,0,0,0.08);">
+                <div class="progress-fill" style="width:88.8%;background:var(--accent);"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(0,0,0,0.3);">8/9</span>
+            </div>
+            <div class="arrow" style="background:linear-gradient(to right,transparent,rgba(0,0,0,0.06));">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="rgba(0,0,0,0.25)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </section>
+
+          <!-- SLIDE 9: CTA -->
+          <section class="slide" data-slide="8" style="background: linear-gradient(180deg, #f7f0e7 0%, #eadccc 100%);">
+            <div class="shell centered">
+              <div class="cta-card">
+                <h2 class="title serif dark-text" style="max-width: 14ch;">Пришлю разбор компаний, которые зарабатывают на физике ИИ-гонки</h2>
+                <p class="intro dark-muted" style="max-width: 720px;">Пиши в комментарии или в директ кодовое слово</p>
+                <div class="cta-word">ЛИМОН</div>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-track" style="background:rgba(0,0,0,0.08);">
+                <div class="progress-fill" style="width:100%;background:var(--accent);"></div>
+              </div>
+              <span class="progress-label" style="color:rgba(0,0,0,0.3);">9/9</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-label">Новая карусель</div>
+      <strong class="serif">Где настоящие деньги в эпоху ИИ</strong>
+      <p>9 слайдов: обложка с новым фото, трансформаторы, медь, охлаждение, энергия и финансы, горизонт 5-15 лет, кодовое слово ЛИМОН.</p>
+      <div class="buttons">
+        <button class="primary" type="button" id="prevBtn">Назад</button>
+        <button class="secondary" type="button" id="nextBtn">Вперёд</button>
+        <button class="secondary" type="button" onclick="window.location.hash='export';window.location.reload();" style="background:rgba(193,122,58,0.14);color:var(--accent);">Экспорт PNG</button>
+      </div>
+      <div class="thumbs">
+        <button class="thumb active" type="button" data-go="0">01 Cover</button>
+        <button class="thumb" type="button" data-go="1">02 Контекст</button>
+        <button class="thumb" type="button" data-go="2">03 Вложения</button>
+        <button class="thumb" type="button" data-go="3">04 Транс-ры</button>
+        <button class="thumb" type="button" data-go="4">05 Медь</button>
+        <button class="thumb" type="button" data-go="5">06 Охлажд.</button>
+        <button class="thumb" type="button" data-go="6">07 Энергия</button>
+        <button class="thumb" type="button" data-go="7">08 Горизонт</button>
+        <button class="thumb" type="button" data-go="8">09 CTA</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const thumbs = Array.from(document.querySelectorAll(".thumb"));
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const isExport = new URLSearchParams(window.location.search).has("export") || window.location.hash === "#export";
+    let current = 0;
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      thumbs.forEach((t, i) => t.classList.toggle("active", i === current));
+    }
+
+    if (isExport) {
+      /* ---------- EXPORT MODE ---------- */
+      document.body.classList.add("export-mode");
+
+      // Add slide number labels
+      slides.forEach((s, i) => {
+        const label = document.createElement("div");
+        label.className = "slide-number";
+        label.textContent = `Slide ${i + 1} / ${slides.length}`;
+        s.appendChild(label);
+      });
+
+      // Insert toolbar before .app
+      const toolbar = document.createElement("div");
+      toolbar.className = "export-toolbar";
+      toolbar.innerHTML = `
+        <div class="info">
+          <h3>Экспорт: ${slides.length} слайдов, 1080 x 1350 px</h3>
+          <p>Правый клик на слайде → «Сохранить изображение» или нажмите кнопку для скачивания всех PNG</p>
+          <div class="export-progress"><div class="bar"></div></div>
+        </div>
+        <div class="actions">
+          <button class="export-btn secondary" onclick="window.location.hash='';window.location.replace(window.location.pathname);">Назад к превью</button>
+          <button class="export-btn" id="downloadAllBtn">Скачать все PNG</button>
+        </div>
+      `;
+      document.body.insertBefore(toolbar, document.querySelector(".app"));
+
+      // Download all via html2canvas
+      document.getElementById("downloadAllBtn").addEventListener("click", async function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "Загрузка...";
+
+        const progressBar = document.querySelector(".export-progress");
+        const progressFill = progressBar.querySelector(".bar");
+        progressBar.style.display = "block";
+
+        // Load html2canvas from CDN
+        if (!window.html2canvas) {
+          const script = document.createElement("script");
+          script.src = "https://html2canvas.hertzen.com/dist/html2canvas.min.js";
+          document.head.appendChild(script);
+          await new Promise((resolve, reject) => {
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("Failed to load html2canvas"));
+          });
+        }
+
+        for (let i = 0; i < slides.length; i++) {
+          btn.textContent = `Слайд ${i + 1}/${slides.length}...`;
+          progressFill.style.width = `${((i + 1) / slides.length) * 100}%`;
+
+          try {
+            const canvas = await html2canvas(slides[i], {
+              width: 1080,
+              height: 1350,
+              scale: 1,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: null,
+            });
+
+            const link = document.createElement("a");
+            link.download = `slide-${String(i + 1).padStart(2, "0")}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+          } catch (err) {
+            console.error(`Error exporting slide ${i + 1}:`, err);
+          }
+
+          await new Promise(r => setTimeout(r, 400));
+        }
+
+        btn.disabled = false;
+        btn.textContent = "Готово! Скачать ещё раз";
+      });
+
+    } else {
+      /* ---------- PREVIEW MODE ---------- */
+      nextBtn.addEventListener("click", () => showSlide(current + 1));
+      prevBtn.addEventListener("click", () => showSlide(current - 1));
+      thumbs.forEach(t => t.addEventListener("click", () => showSlide(Number(t.dataset.go))));
+      document.querySelectorAll(".arrow").forEach(a => a.addEventListener("click", () => showSlide(current + 1)));
+      document.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") showSlide(current + 1);
+        if (e.key === "ArrowLeft") showSlide(current - 1);
+      });
+
+      const init = Number(new URLSearchParams(window.location.search).get("slide") || 0);
+      if (!Number.isNaN(init)) showSlide(init);
+    }
+  </script>
+</body>
+</html>
